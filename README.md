@@ -45,20 +45,13 @@ curl -fL https://github.com/beaprogram/OceanSight/releases/download/v1.0.0/best_
 streamlit run app.py --server.address 127.0.0.1
 ```
 
+Open [the review app](http://127.0.0.1:8501). Choose a reference-holdout image or upload a JPEG, PNG, MP4 or MOV. Image results include boxes, confidence, pipeline latency, annotated images and JSON. Video results include an annotated MP4 and per-frame count CSV. Video counts are not unique tracked objects. The browser demo processes at most 150 frames and keeps uploaded video results in session memory so both downloads remain available.
+
 Upload an underwater image or short video. Dataset images are not included. The reference-image picker becomes available after data preparation. No training or PyTorch installation is needed for this demo. The release also contains a portable source/model ZIP and SHA-256 checksums. Models are derived from Ultralytics checkpoints and supplied under AGPL-3.0. Source dataset rights remain separate.
 
 ## Live demo
 
 The [Streamlit deployment](https://oceansight-edge.streamlit.app/) runs both evaluated ONNX profiles on CPU and may require sign-in. Use the local commands or the [recorded portfolio demo](https://beaprogram.github.io/#project-oceansight-edge) for review.
-
-## Try it on the original Mac
-
-```sh
-cd /Volumes/PortableSSD/Projects/OceanSight-Edge
-./start-demo.command
-```
-
-Open [the review app](http://127.0.0.1:8501). Choose a reference-holdout image or upload a JPEG, PNG, MP4 or MOV. Image results include boxes, confidence, pipeline latency, annotated images and JSON. Video results include an annotated MP4 and per-frame count CSV. Video counts are not unique tracked objects. The browser demo processes at most 150 frames and keeps uploaded video results in session memory so both downloads remain available.
 
 ## Run the prediction API
 
