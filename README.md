@@ -8,7 +8,9 @@ Marine debris detection for underwater images and short videos, with video-disjo
 
 ## Live demo
 
-The [Streamlit deployment](https://oceansight-edge.streamlit.app/) runs both evaluated ONNX profiles on CPU. It currently asks visitors to sign in to Streamlit. Use the quick start below or the [recorded portfolio demo](https://beaprogram.github.io/#project-oceansight-edge) meanwhile.
+**[oceansight-edge.streamlit.app](https://oceansight-edge.streamlit.app/)** runs both evaluated ONNX profiles on CPU. Upload an underwater image or a short video, no sign-in needed.
+
+The app is on Streamlit Community Cloud's free tier, which puts it to sleep after a period without visitors. If you see a wake-up screen, the first load can take a minute or two.
 
 ![Measured reference-test mAP50-95 against median CPU forward time, and the size of each model artifact: ONNX FP32 matches PyTorch quality at less than half the latency, and INT8 is about a quarter of the FP32 file size](reports/deployment_tradeoff.png)
 
