@@ -4,7 +4,7 @@
 
 Use the SSD environment with `./start-demo.command`, or create a fresh Python 3.13 environment and install `requirements-demo.txt` to run inference without the training stack. Supply `models/best.onnx`, and optionally the validated `models/best_int8.onnx`. Start `streamlit run app.py --server.address 127.0.0.1` from the repository root.
 
-The app can process your uploads without downloading training data. The reference-sample selector requires prepared dataset images; run the README data command if you want those examples. Results, graphs and experiment records are included as numerical evidence. Image contact sheets are generated locally from the source dataset.
+The app can process your uploads without downloading training data. The reference-sample selector requires prepared dataset images; run the README data command if you want those examples. It is available only in local runs, not in the public deployment. Results, graphs and experiment records are included as numerical evidence. Image contact sheets are generated locally from the source dataset.
 
 ## API contract
 
@@ -55,7 +55,7 @@ This verifies the same source-only path used by CI without mounting the dataset 
 
 ## Streamlit Community Cloud
 
-Select repository `beaprogram/OceanSight`, branch `main`, entrypoint `cloud/app.py`, and Python 3.13. The entrypoint's `cloud/requirements.txt` takes priority over the training requirements at the repository root. It downloads and SHA-256 verifies the v1.0.0 ONNX artifacts and three reference examples from the pinned mirror. Example imagery is credited to JAMSTEC/TrashCan. No secrets or GPU are required.
+Select repository `beaprogram/OceanSight`, branch `main`, entrypoint `cloud/app.py`, and Python 3.13. The entrypoint's `cloud/requirements.txt` takes priority over the training requirements at the repository root. It downloads and SHA-256 verifies the v1.0.0 ONNX artifacts. The public profile is upload-only. It downloads and shows no dataset images, because the TrashCan/JAMSTEC redistribution terms have not been verified. No secrets or GPU are required.
 
 The public profile caps video processing at 60 frames and 20 MB; images are limited to 10 MB, 20 megapixels and 6000 pixels per side. Uploads are processed on the hosted server and are not intentionally persisted by the application. Results stay in session memory. Recorded CPU timings are from the original Apple M4 experiment, not cloud benchmarks.
 
