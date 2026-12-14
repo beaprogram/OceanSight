@@ -107,11 +107,16 @@ with demo:
             "Upload an underwater image or short video", type=["jpg", "jpeg", "png", "mp4", "mov"]
         )
         manifest = read_report("manifest.json") or []
-        names = [
-            r["file_name"]
-            for r in manifest
-            if r["split"] == "test" and (DATA / "images" / "test" / r["file_name"]).exists()
-        ]
+        # The public demo is upload-only: the dataset's redistribution terms are unverified.
+        names = (
+            []
+            if PUBLIC_DEMO
+            else [
+                r["file_name"]
+                for r in manifest
+                if r["split"] == "test" and (DATA / "images" / "test" / r["file_name"]).exists()
+            ]
+        )
         sample = st.selectbox("Or inspect a held-out sample", names) if names else None
         if upload and upload.size > (20 if PUBLIC_DEMO else 50) * 1024 * 1024:
             st.error(f"Use a file under {20 if PUBLIC_DEMO else 50} MB.")
