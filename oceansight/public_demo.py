@@ -1,4 +1,8 @@
-"""Fetch only fingerprint-verified release models and a few reference examples."""
+"""Fetch only the fingerprint-verified release models.
+
+The public demo is upload-only. It downloads no dataset images, because the TrashCan/JAMSTEC
+redistribution terms have not been verified.
+"""
 
 import hashlib
 import json
@@ -6,7 +10,7 @@ import os
 import tempfile
 from pathlib import Path
 import requests
-from .common import MODELS, REPORTS, DATA
+from .common import MODELS, REPORTS
 
 
 def fetch_verified(url, destination, sha256, max_bytes=20_000_000):
@@ -46,18 +50,3 @@ def prepare():
             MODELS / filename,
             record["sha256"],
         )
-    examples = {
-        "vid_000080_frame0000077.jpg",
-        "vid_000205_frame0000041.jpg",
-        "vid_000320_frame0000056.jpg",
-    }
-    manifest = json.loads((REPORTS / "manifest.json").read_text())
-    for r in manifest:
-        if r["file_name"] in examples and r["split"] == "test":
-            base = "https://huggingface.co/datasets/anyaeross/trashcan1/resolve/52a49e9cb66002def6777e99d47e04301988f211"
-            fetch_verified(
-                f"{base}/{r['source_split']}/{r['file_name']}",
-                DATA / "images" / "test" / r["file_name"],
-                r["sha256"],
-                5_000_000,
-            )

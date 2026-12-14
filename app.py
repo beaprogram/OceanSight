@@ -32,7 +32,7 @@ if PUBLIC_DEMO:
         return True
 
     try:
-        with st.spinner("Loading verified model and review examples…"):
+        with st.spinner("Loading the verified models…"):
             prepare_public_demo()
     except Exception:
         st.error("The demo could not download its verified artifacts. Please reload in a moment.")

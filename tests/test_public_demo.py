@@ -46,3 +46,17 @@ def test_rejected_download_keeps_existing_file(tmp_path, monkeypatch, limit, err
         fetch_verified("https://example.test/model", path, "0" * 64, max_bytes=limit)
     assert path.read_bytes() == b"old artifact"
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_public_demo_fetches_only_release_models(monkeypatch):
+    from oceansight import public_demo
+
+    fetched = []
+    monkeypatch.setattr(
+        public_demo, "fetch_verified", lambda url, destination, *a, **k: fetched.append(url)
+    )
+    public_demo.prepare()
+    assert fetched == [
+        "https://github.com/beaprogram/OceanSight/releases/download/v1.0.0/best.onnx",
+        "https://github.com/beaprogram/OceanSight/releases/download/v1.0.0/best_int8.onnx",
+    ]
