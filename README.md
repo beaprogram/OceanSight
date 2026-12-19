@@ -30,7 +30,7 @@ The app is on Streamlit Community Cloud's free tier, which puts it to sleep afte
 | CPU latency | Median warm forward time at 416 px, batch 1, 4 threads on an Apple M4: 39.5 ms PyTorch, 17.0 ms ONNX FP32, 21.8 ms ONNX INT8 (90 samples each) | [benchmark.json](reports/benchmark.json) |
 | Model size | 12.14 MB ONNX FP32 against 3.35 MB ONNX INT8 | [test_metrics.json](reports/test_metrics.json) |
 | Unused-video audit | FP32 on 87 images from 9 videos absent from both experiments: mAP50 0.9208, mAP50-95 0.6523. A small supplementary sample, not a benchmark | [RESULTS.md](docs/RESULTS.md) |
-| Automated tests | 11 passing in CI; 6 more need the prepared dataset or an exported model and are skipped there | [CI workflow](.github/workflows/ci.yml), [tests/](tests) |
+| Automated tests | 12 passing in CI; 7 more need the prepared dataset or an exported model and are skipped there | [CI workflow](.github/workflows/ci.yml), [tests/](tests) |
 
 Latency is forward-only on a laptop CPU and excludes decode, resizing and NMS. Read [the measured results and their limits](docs/RESULTS.md) before quoting any figure.
 
@@ -87,7 +87,7 @@ ruff check oceansight app.py tests
 python -m pytest -q
 ```
 
-Current verified count: **11 passed and 6 skipped** in [CI](.github/workflows/ci.yml), which has no dataset or model. The skipped tests run once `python -m oceansight.data` has prepared the dataset and a model has been exported to `models/`.
+Current verified count: **12 passed and 7 skipped** in [CI](.github/workflows/ci.yml), which has no dataset or model. The skipped tests run once `python -m oceansight.data` has prepared the dataset and a model has been exported to `models/`.
 
 ## Tech stack
 
