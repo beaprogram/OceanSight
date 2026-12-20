@@ -10,6 +10,7 @@ __pycache__/
 logs/
 *.pt
 *.onnx
+!tests/fixtures/tiny_detector.onnx
 *.onnx.data
 reports/*contact_sheet.jpg
 reports/samples/

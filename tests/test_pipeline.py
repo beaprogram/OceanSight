@@ -1,5 +1,9 @@
+import hashlib
+import json
+
 import numpy as np
 import pytest
+from oceansight.common import DATA, REPORTS
 from oceansight.data import group_id, yolo_box
 from oceansight.inference import preprocess, postprocess
 from oceansight.failures import match
@@ -39,18 +43,26 @@ def test_detection_matching_does_not_reuse_ground_truth():
     assert match([], [[0, 0, 10, 10]]) == (0, 0, 1)
 
 
-def test_real_manifest_disjointness():
-    import json
-    from oceansight.common import DATA
+def committed(*parts):
+    """A manifest from reports/. These are in the repository, so leakage checks never need the images."""
+    return json.loads(REPORTS.joinpath(*parts).read_text())
 
-    if not (DATA / "manifest.json").exists():
-        pytest.skip("Run dataset preparation first")
-    rows = json.loads((DATA / "manifest.json").read_text())
+
+@pytest.mark.parametrize("path", [("manifest.json",), ("baseline_v1", "manifest.json")])
+def test_splits_share_no_file_video_or_content(path):
+    rows = committed(*path)
     for field in ["file_name", "group", "sha256"]:
         sets = {s: {r[field] for r in rows if r["split"] == s} for s in ["train", "val", "test"]}
+        assert all(sets.values())
         assert not sets["train"] & sets["val"]
         assert not sets["train"] & sets["test"]
         assert not sets["val"] & sets["test"]
+
+
+def test_prepared_dataset_matches_the_committed_manifest():
+    if not (DATA / "manifest.json").exists():
+        pytest.skip("Run dataset preparation first")
+    assert json.loads((DATA / "manifest.json").read_text()) == committed("manifest.json")
 
 
 def test_video_is_bounded_and_playable(tmp_path):
@@ -78,14 +90,8 @@ def test_video_is_bounded_and_playable(tmp_path):
 
 
 def test_original_holdouts_are_unchanged():
-    import json
-    from oceansight.common import DATA, REPORTS
-
-    original = REPORTS / "baseline_v1" / "manifest.json"
-    if not (DATA / "manifest.json").exists() or not original.exists():
-        pytest.skip("Requires prepared dataset and archived manifest")
-    old = json.loads(original.read_text())
-    new = json.loads((DATA / "manifest.json").read_text())
+    old = committed("baseline_v1", "manifest.json")
+    new = committed("manifest.json")
     for split in ("val", "test"):
         assert {(r["file_name"], r["sha256"]) for r in old if r["split"] == split} == {
             (r["file_name"], r["sha256"]) for r in new if r["split"] == split
@@ -93,18 +99,17 @@ def test_original_holdouts_are_unchanged():
 
 
 def test_fresh_audit_is_disjoint_and_locked():
-    import hashlib
-    import json
-    from oceansight.common import REPORTS, DATA
-
-    audit_path = REPORTS / "final_audit_manifest.json"
-    if not audit_path.exists() or not (DATA / "manifest.json").exists():
-        pytest.skip("Requires reserved audit and prepared data")
-    audit = json.loads(audit_path.read_text())
-    used = json.loads((DATA / "manifest.json").read_text()) + json.loads(
-        (REPORTS / "baseline_v1" / "manifest.json").read_text()
-    )
+    audit = committed("final_audit_manifest.json")
+    used = committed("manifest.json") + committed("baseline_v1", "manifest.json")
     for field in ("group", "sha256"):
         assert not {r[field] for r in audit} & {r[field] for r in used}
-    protocol = json.loads((REPORTS / "final_audit_protocol.json").read_text())
-    assert hashlib.sha256(audit_path.read_bytes()).hexdigest() == protocol["manifest_sha256"]
+    raw = (REPORTS / "final_audit_manifest.json").read_bytes()
+    protocol = committed("final_audit_protocol.json")
+    assert hashlib.sha256(raw).hexdigest() == protocol["manifest_sha256"]
+
+
+def test_int8_calibration_used_training_frames_only():
+    split = {r["file_name"]: r["split"] for r in committed("manifest.json")}
+    calibration = committed("quantization.json")["calibration_files"]
+    assert calibration
+    assert {split[name] for name in calibration} == {"train"}
