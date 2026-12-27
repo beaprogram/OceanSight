@@ -12,4 +12,8 @@ jobs:
       - run: pip install -r requirements-inference-lock.txt -r requirements-dev.txt
       - run: ruff check oceansight app.py tests
       - run: pytest -q
-        # Local real-data/model tests skip when copyrighted artifacts are absent.
+        # Tests that need the dataset skip here.
+      - name: Check both released models on the sample photos
+        run: |
+          python -c "from oceansight.public_demo import prepare; prepare()"
+          pytest -q tests/test_samples.py

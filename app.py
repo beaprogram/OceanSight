@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from oceansight.common import MODELS, REPORTS, DATA
+from oceansight import samples
 from oceansight.inference import Detector, annotate
 from oceansight.video import process_video
 
@@ -104,10 +105,11 @@ with demo:
             help="Lower thresholds find more candidates but usually produce more false alarms. Confidence is not a calibrated probability.",
         )
         upload = st.file_uploader(
-            "Upload an underwater image or short video", type=["jpg", "jpeg", "png", "mp4", "mov"]
+            "Upload your own underwater image or short video",
+            type=["jpg", "jpeg", "png", "mp4", "mov"],
         )
         manifest = read_report("manifest.json") or []
-        # The public demo is upload-only: the dataset's redistribution terms are unverified.
+        # The public demo shows no dataset images: their redistribution terms are unverified.
         names = (
             []
             if PUBLIC_DEMO
@@ -117,7 +119,12 @@ with demo:
                 if r["split"] == "test" and (DATA / "images" / "test" / r["file_name"]).exists()
             ]
         )
-        sample = st.selectbox("Or inspect a held-out sample", names) if names else None
+        noaa = {s["title"]: s for s in samples.load()}
+        sample = st.selectbox(
+            "Or try a sample photo",
+            [*noaa, *names],
+            help="NOAA photos are public domain and come from outside the training data.",
+        )
         if upload and upload.size > (20 if PUBLIC_DEMO else 50) * 1024 * 1024:
             st.error(f"Use a file under {20 if PUBLIC_DEMO else 50} MB.")
         elif upload and upload.name.lower().endswith((".mp4", ".mov")):
@@ -179,17 +186,15 @@ with demo:
             raw = (
                 upload.getvalue()
                 if upload
-                else (
-                    (DATA / "images" / "test" / sample).read_bytes()
-                    if sample and (DATA / "images" / "test" / sample).exists()
-                    else None
-                )
+                else (samples.SAMPLES / noaa[sample]["file"]).read_bytes()
+                if sample in noaa
+                else (DATA / "images" / "test" / sample).read_bytes()
             )
             if raw:
                 try:
                     if len(raw) > 10 * 1024 * 1024:
                         raise ValueError("Image exceeds 10 MB")
-                    with Image.open(io.BytesIO(raw)) as check:
+                    with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG")) as check:
                         if max(check.size) > 6000 or check.width * check.height > 20_000_000:
                             raise ValueError("Image exceeds 6000 pixels per side or 20 megapixels")
                         check.verify()
@@ -212,11 +217,35 @@ with demo:
                         channels="BGR",
                         caption="Candidate detections need human review."
                         + (
-                            " Reference imagery: JAMSTEC / TrashCan; shown for model evaluation."
-                            if not upload
-                            else ""
+                            ""
+                            if upload
+                            else f" {noaa[sample]['caption']}. {noaa[sample]['credit']}"
+                            if sample in noaa
+                            else " Reference imagery: JAMSTEC / TrashCan; shown for model evaluation."
                         ),
                     )
+                    if not upload and sample in noaa:
+                        result = samples.outcome(detections, noaa[sample]["debris_boxes"])
+                        if result["found"] and not result["false_alarms"]:
+                            st.success("Correct: the box is on the debris.")
+                        else:
+                            problems = []
+                            if result["missed"]:
+                                problems.append("it misses the debris")
+                            if result["false_alarms"]:
+                                problems.append("it marks something that is not the main debris")
+                            st.warning(
+                                f"The model gets this one wrong at a threshold of {confidence:.2f}: "
+                                + " and ".join(problems)
+                                + ". These photos come from other cameras and places than the training data."
+                            )
+                    with st.expander("What does the confidence score mean?"):
+                        st.markdown(
+                            "It is the model's own score from 0 to 1 for a box, used to rank boxes. "
+                            "It is **not** the chance that the box is right. On the reference test, at a "
+                            "threshold of 0.25, 49 of 85 boxes were correct and 45 of 94 marked objects were "
+                            "missed. Raise the threshold for fewer false alarms, or lower it to miss less."
+                        )
                     st.download_button(
                         "Download detections",
                         json.dumps(detections, indent=2),

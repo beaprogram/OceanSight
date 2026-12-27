@@ -3,14 +3,14 @@ annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.15.1
 attrs==26.1.0
-certifi==2026.7.22
+certifi==2026.11.20
 charset-normalizer==3.5.1
 click==8.5.0
 cloudpickle==3.1.2
 contourpy==1.4.0
 cycler==0.12.1
 fastapi==0.141.1
-filelock==3.32.6
+filelock==4.7.0
 flatbuffers==25.12.19
 fonttools==4.65.0
 fsspec==2026.7.0
@@ -39,7 +39,7 @@ onnxruntime==1.30.0
 opencv-python==5.0.0.93
 packaging==26.3
 pandas==3.0.5
-pillow==12.3.0
+pillow==13.0.0
 pluggy==1.6.0
 polars==1.44.2
 polars-runtime-32==1.44.2
@@ -61,10 +61,10 @@ rpds-py==2026.6.3
 ruff==0.16.7
 scikit-learn==1.9.1
 scipy==1.18.1
-setuptools==84.0.0
+setuptools==84.2.1
 six==1.17.0
 starlette==1.6.0
-streamlit==1.63.0
+streamlit==1.69.0
 sympy==1.14.0
 threadpoolctl==3.6.0
 toml==0.10.2
@@ -75,6 +75,6 @@ typing_extensions==4.16.0
 ultralytics==8.4.150
 ultralytics-platform==0.1.40
 ultralytics-thop==2.1.6
-urllib3==2.7.0
+urllib3==2.8.1
 uvicorn==0.52.4
 websockets==16.1.1

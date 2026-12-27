@@ -77,14 +77,16 @@ def annotate(image, detections):
     for d in detections:
         x1, y1, x2, y2 = map(round, d["box"])
         cv2.rectangle(out, (x1, y1), (x2, y2), (45, 220, 150), 2)
-        cv2.putText(
-            out,
-            f"debris {d['confidence']:.2f}",
-            (x1, max(15, y1 - 5)),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.45,
-            (45, 220, 150),
-            1,
-            cv2.LINE_AA,
-        )
+        # A dark outline keeps the score readable on bright sand.
+        for colour, thickness in (((0, 0, 0), 4), ((45, 220, 150), 1)):
+            cv2.putText(
+                out,
+                f"debris {d['confidence']:.2f}",
+                (x1, max(15, y1 - 5)),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                colour,
+                thickness,
+                cv2.LINE_AA,
+            )
     return out

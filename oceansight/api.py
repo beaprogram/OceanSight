@@ -53,7 +53,7 @@ def decode_image(raw):
     if not raw or len(raw) > MAX_BYTES:
         raise ValueError("Supply an image between 1 byte and 10 MB")
     try:
-        with Image.open(io.BytesIO(raw)) as im:
+        with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG")) as im:
             if im.width * im.height > 20_000_000 or max(im.size) > 6000:
                 raise ValueError("Image exceeds 20 megapixels or 6000 pixels per side")
             if im.format not in ("JPEG", "PNG"):
