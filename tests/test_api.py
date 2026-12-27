@@ -100,3 +100,16 @@ def test_api_real_model():
     assert result["width"] == 200 and result["height"] == 100
     assert len(result["model_sha256"]) == 64
     assert result["pipeline_ms"] > 0
+
+
+def test_other_formats_never_reach_their_decoder():
+    """A TIFF renamed to .jpg is refused before Pillow parses it."""
+    import io
+
+    from PIL import Image
+
+    for name in ("TIFF", "GIF", "BMP"):
+        raw = io.BytesIO()
+        Image.new("RGB", (32, 32)).save(raw, name)
+        with pytest.raises(ValueError, match="Invalid JPEG or PNG"):
+            decode_image(raw.getvalue())

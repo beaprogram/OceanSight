@@ -38,11 +38,11 @@ def test_custom_onnx_matches_reference_on_real_images():
             assert a["box"] == pytest.approx(b, abs=1.0)
 
 
-def test_public_demo_has_no_dataset_sample_picker(tmp_path, monkeypatch):
+def test_public_demo_offers_no_dataset_images(tmp_path, monkeypatch):
     import json
 
     AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
-    from oceansight import common, inference, public_demo
+    from oceansight import common, inference, public_demo, samples
 
     manifest = json.loads((common.REPORTS / "manifest.json").read_text())
     name = next(r["file_name"] for r in manifest if r["split"] == "test")
@@ -52,7 +52,9 @@ def test_public_demo_has_no_dataset_sample_picker(tmp_path, monkeypatch):
     (tmp_path / "data" / "images" / "test" / name).write_bytes(b"stub image")
     monkeypatch.setattr(common, "MODELS", tmp_path / "models")
     monkeypatch.setattr(common, "DATA", tmp_path / "data")
-    monkeypatch.setattr(inference, "Detector", lambda path: object())
+    monkeypatch.setattr(
+        inference, "Detector", lambda path: type("Stub", (), {"predict": lambda *a: ([], 1.0)})()
+    )
     monkeypatch.setattr(public_demo, "prepare", lambda: None)
 
     def sample_pickers():
@@ -61,6 +63,7 @@ def test_public_demo_has_no_dataset_sample_picker(tmp_path, monkeypatch):
         return [list(box.options) for box in app.selectbox]
 
     monkeypatch.delenv("OCEANSIGHT_PUBLIC_DEMO", raising=False)
-    assert sample_pickers() == [[name]]
+    titles = [s["title"] for s in samples.load()]
+    assert sample_pickers() == [[*titles, name]]
     monkeypatch.setenv("OCEANSIGHT_PUBLIC_DEMO", "1")
-    assert sample_pickers() == []
+    assert sample_pickers() == [titles]
