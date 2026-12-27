@@ -1,0 +1,73 @@
+{
+  "license": "Public domain (NOAA). Credit requested.",
+  "license_source": "https://oceanexplorer.noaa.gov/faqs/",
+  "article": "https://oceanexplorer.noaa.gov/?p=1063",
+  "retrieved": "2026-12-26",
+  "note": "The 800 by 450 web versions, captured from a browser window as PNG. The original metadata is not included. debris_boxes were drawn by eye for this demo and mark the main object only.",
+  "images": [
+    {
+      "file": "food-tin.png",
+      "title": "Food tin",
+      "caption": "A food tin at 4,947 m in Sirena Canyon, off the Mariana Islands",
+      "credit": "Image courtesy of the NOAA Office of Ocean Exploration and Research, 2016 Deepwater Exploration of the Marianas.",
+      "source": "https://oceanexplorer.noaa.gov/wp-content/uploads/2020/06/1605spam-800.jpg",
+      "debris_boxes": [
+        [
+          240,
+          65,
+          630,
+          412
+        ]
+      ],
+      "sha256": "8b88749d436fba6005f10cd72a48c766ab7dda49d58d4ad8a84a30ddceee29f4"
+    },
+    {
+      "file": "clear-plastic-bag.png",
+      "title": "Clear plastic bag",
+      "caption": "A plastic bag at 3,767 m on Enigma Seamount, off the Mariana Islands",
+      "credit": "Image courtesy of the NOAA Office of Ocean Exploration and Research, 2016 Deepwater Exploration of the Marianas.",
+      "source": "https://oceanexplorer.noaa.gov/wp-content/uploads/2020/06/1605plasticbag-800.jpg",
+      "debris_boxes": [
+        [
+          228,
+          32,
+          502,
+          440
+        ]
+      ],
+      "sha256": "3b375a191d5015d8b8c16426b02a1b93a61c5d2e2afd1ae44fa671d865997992"
+    },
+    {
+      "file": "glass-bottle.png",
+      "title": "Glass bottle and fish",
+      "caption": "A glass bottle at 1,152 m on Titov Seamount, Pacific Remote Islands",
+      "credit": "Image courtesy of the NOAA Office of Ocean Exploration and Research, Discovering the Deep: Exploring Remote Pacific MPAs.",
+      "source": "https://oceanexplorer.noaa.gov/wp-content/uploads/2020/06/glass-debris-800.jpg",
+      "debris_boxes": [
+        [
+          134,
+          268,
+          698,
+          450
+        ]
+      ],
+      "sha256": "681e9c546c7e86d0a64237a537a0ba88211d33ad38cc75ba5102c3dd45f2c13f"
+    },
+    {
+      "file": "yellow-bag-and-line.png",
+      "title": "Yellow bag and fishing line",
+      "caption": "A plastic bag and fishing line sheltering a crab at 791 m, off the main Hawaiian Islands",
+      "credit": "Image courtesy of the NOAA Office of Ocean Exploration and Research, 2015 Hohonu Moana.",
+      "source": "https://oceanexplorer.noaa.gov/wp-content/uploads/2020/06/plastic-bag-800.jpg",
+      "debris_boxes": [
+        [
+          108,
+          140,
+          476,
+          376
+        ]
+      ],
+      "sha256": "05da36c09824034b1129901ff56a65d88825f0c669a459f73febffa6fe79e9a0"
+    }
+  ]
+}
