@@ -59,7 +59,7 @@ def decode_image(raw):
             if im.format not in ("JPEG", "PNG"):
                 raise ValueError("Only JPEG and PNG images are supported")
             im.verify()
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as exc:
         raise ValueError("Invalid JPEG or PNG image") from exc
     image = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:

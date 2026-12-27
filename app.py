@@ -23,6 +23,8 @@ st.markdown(
 )
 PUBLIC_DEMO = os.environ.get("OCEANSIGHT_PUBLIC_DEMO") == "1"
 MAX_FRAMES = 60 if PUBLIC_DEMO else 150
+IMAGE_MB = 10
+VIDEO_MB = 20 if PUBLIC_DEMO else 50
 if PUBLIC_DEMO:
 
     @st.cache_resource
@@ -47,7 +49,7 @@ st.write(
 st.caption("Marine debris review • one detection class • human review required")
 if PUBLIC_DEMO:
     st.caption(
-        "Uploads are processed on this hosted server, not your device. The app does not intentionally persist uploads; results remain in session memory. Image limit: 10 MB. Video limit: 20 MB / 60 frames."
+        f"Uploads are processed on this hosted server, not your device. The app does not intentionally persist uploads; results remain in session memory. Image limit: {IMAGE_MB} MB. Video limit: {VIDEO_MB} MB / {MAX_FRAMES} frames."
     )
 status_path = REPORTS / "experiment_status.json"
 experiment_status = (
@@ -105,8 +107,9 @@ with demo:
             help="Lower thresholds find more candidates but usually produce more false alarms. Confidence is not a calibrated probability.",
         )
         upload = st.file_uploader(
-            "Upload your own underwater image or short video",
+            f"Upload your own underwater image (up to {IMAGE_MB} MB) or short video (up to {VIDEO_MB} MB)",
             type=["jpg", "jpeg", "png", "mp4", "mov"],
+            max_upload_size=VIDEO_MB,
         )
         manifest = read_report("manifest.json") or []
         # The public demo shows no dataset images: their redistribution terms are unverified.
@@ -125,8 +128,10 @@ with demo:
             [*noaa, *names],
             help="NOAA photos are public domain and come from outside the training data.",
         )
-        if upload and upload.size > (20 if PUBLIC_DEMO else 50) * 1024 * 1024:
-            st.error(f"Use a file under {20 if PUBLIC_DEMO else 50} MB.")
+        if upload and upload.size > VIDEO_MB * 1024 * 1024:
+            st.error(
+                f"This file is too large. Images can be up to {IMAGE_MB} MB and videos up to {VIDEO_MB} MB."
+            )
         elif upload and upload.name.lower().endswith((".mp4", ".mov")):
             st.info(
                 f"Processes at most {MAX_FRAMES} frames. Counts are detections per frame, not unique tracked objects."
@@ -166,8 +171,12 @@ with demo:
                             "rows": rows,
                             "video": output.read_bytes(),
                         }
-                    except (ValueError, RuntimeError) as exc:
-                        st.error(str(exc))
+                    except ValueError:
+                        st.error("This file is not a readable MP4 or MOV video.")
+                    except RuntimeError:
+                        st.error(
+                            "The server could not create the annotated video. Please try another clip."
+                        )
                     finally:
                         progress.empty()
             if "video_result" in st.session_state:
@@ -192,21 +201,26 @@ with demo:
             )
             if raw:
                 try:
-                    if len(raw) > 10 * 1024 * 1024:
-                        raise ValueError("Image exceeds 10 MB")
+                    if len(raw) > IMAGE_MB * 1024 * 1024:
+                        raise ValueError(
+                            f"This image is too large. Images can be up to {IMAGE_MB} MB."
+                        )
                     with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG")) as check:
                         if max(check.size) > 6000 or check.width * check.height > 20_000_000:
-                            raise ValueError("Image exceeds 6000 pixels per side or 20 megapixels")
+                            raise ValueError(
+                                "This image is too large. Use at most 6000 pixels per side and 20 megapixels."
+                            )
                         check.verify()
                     im = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-                except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                    if im is None:
+                        raise OSError("OpenCV could not decode the image")
+                except ValueError as exc:
                     st.error(str(exc))
                     im = None
-                if im is None:
-                    st.error("The image could not be decoded.")
-                elif max(im.shape[:2]) > 6000:
-                    st.error("Please resize the image below 6000 pixels per side.")
-                else:
+                except (OSError, SyntaxError, Image.DecompressionBombError):
+                    st.error("This file is not a readable JPEG or PNG image.")
+                    im = None
+                if im is not None:
                     detections, ms = detector.predict(im, confidence)
                     a, b, c = st.columns(3)
                     a.metric("Debris candidates", len(detections))

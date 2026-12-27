@@ -67,3 +67,59 @@ def test_public_demo_offers_no_dataset_images(tmp_path, monkeypatch):
     assert sample_pickers() == [[*titles, name]]
     monkeypatch.setenv("OCEANSIGHT_PUBLIC_DEMO", "1")
     assert sample_pickers() == [titles]
+
+
+def png(width):
+    import cv2
+    import numpy as np
+
+    return cv2.imencode(".png", np.zeros((8, width, 3), np.uint8))[1].tobytes()
+
+
+def damaged_png():
+    raw = bytearray(png(8))
+    raw[raw.index(b"IDAT") + 6] ^= 0xFF
+    return bytes(raw)
+
+
+def wide_png():
+    return png(6001)
+
+
+@pytest.mark.parametrize(
+    "raw,message",
+    [
+        (b"this is not an image", "This file is not a readable JPEG or PNG image."),
+        (damaged_png(), "This file is not a readable JPEG or PNG image."),
+        (
+            wide_png(),
+            "This image is too large. Use at most 6000 pixels per side and 20 megapixels.",
+        ),
+        (b"0" * (10 * 1024 * 1024 + 1), "This image is too large. Images can be up to 10 MB."),
+        (
+            b"0" * (20 * 1024 * 1024 + 1),
+            "This file is too large. Images can be up to 10 MB and videos up to 20 MB.",
+        ),
+    ],
+    ids=["unreadable", "damaged", "too wide", "over image limit", "over upload limit"],
+)
+def test_rejected_upload_shows_a_plain_message(tmp_path, monkeypatch, raw, message):
+    AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
+    import streamlit as st
+    from oceansight import common, inference, public_demo
+
+    upload = type("Upload", (), {"name": "photo.png", "size": len(raw), "getvalue": lambda s: raw})
+    (tmp_path / "best.onnx").write_bytes(b"stub model")
+    monkeypatch.setattr(common, "MODELS", tmp_path)
+    monkeypatch.setattr(inference, "Detector", lambda path: None)
+    monkeypatch.setattr(public_demo, "prepare", lambda: None)
+    monkeypatch.setenv("OCEANSIGHT_PUBLIC_DEMO", "1")
+    shown = []
+    monkeypatch.setattr(st, "file_uploader", lambda *a, **k: shown.append((a, k)) or upload())
+    st.cache_resource.clear()
+
+    app = AppTest.from_file(str(common.ROOT / "app.py")).run(timeout=30)
+    assert not app.exception
+    assert [e.value for e in app.error] == [message]
+    assert "(up to 10 MB)" in shown[0][0][0] and "(up to 20 MB)" in shown[0][0][0]
+    assert shown[0][1]["max_upload_size"] == 20
