@@ -1,6 +1,6 @@
 """Fetch only the fingerprint-verified release models.
 
-The public demo is upload-only. It downloads no dataset images, because the TrashCan/JAMSTEC
+The public demo downloads no dataset images, because the TrashCan/JAMSTEC
 redistribution terms have not been verified.
 """
 
