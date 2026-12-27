@@ -24,4 +24,4 @@
 
 **Rights:** source AGPL-3.0; dataset images, annotations and pretrained weights have separate rights. Public accessibility is not permission to relicense or redistribute. Dataset imagery is not committed to Git.
 
-**Evidence:** `docs/RESULTS.md`, `reports/`, `runs/`, `logs/` and the Git history. Resume wording is generated from the measured reports in `docs/RESUME.md`.
+**Evidence:** `docs/RESULTS.md`, `reports/`, `runs/`, `logs/` and the Git history.

@@ -164,38 +164,6 @@ def run():
                 "",
             ]
     (ROOT / "docs" / "RESULTS.md").write_text("\n".join(lines))
-    models = {r["backend"]: r for r in metrics}
-    times = {r["backend"]: r for r in benchmark["results"]}
-    fp = models["onnx_fp32"]
-    pt_time = times["pytorch_fp32"]["median_ms"]
-    fp_time = times["onnx_fp32"]["median_ms"]
-    resume = [
-        "# Resume-ready project wording",
-        "",
-        "**OceanSight Edge — Marine Debris Detection & Edge Inference**",
-        "*Python, PyTorch, Ultralytics, OpenCV, scikit-learn, ONNX Runtime, FastAPI, Streamlit, Docker*",
-        "",
-        f"- Built an end-to-end underwater debris detection pipeline; compared YOLO11n and YOLOv8n using video-disjoint data and achieved {fp['test']['metrics/mAP50(B)']:.3f} mAP50 on a 108-image reference holdout.",
-        f"- Exported the selected detector to ONNX, measuring {fp_time:.2f} ms median CPU forward latency versus {pt_time:.2f} ms for PyTorch on Apple M4; delivered a Dockerized FastAPI image API and a Streamlit image/video demo.",
-        f"- Analyzed {embeddings['images']:,} training images with ResNet18 embeddings, PCA, KMeans and Isolation Forest; added video-grouped error analysis and diagnosed confidence collapse in an INT8 export.",
-        "",
-        "## How to use these bullets",
-        "",
-        "Use two or three bullets depending on space. Add your real GitHub URL only after publishing; no repository URL is invented here. The measured latency excludes image decoding, preprocessing and NMS. Do not call mAP classification accuracy, claim Jetson/Pi performance, or describe the reused reference test set as a new untouched benchmark.",
-        "",
-        "Only list the project after you can run it and explain its data split, evaluation, quantization failure and remaining limitations. The build used AI assistance; do not imply unaided authorship.",
-        "",
-    ]
-    if gate["passed"] and "onnx_int8" in models:
-        q = models["onnx_int8"]
-        reduction = 1 - q["size_mb"] / fp["size_mb"]
-        resume += [
-            "## Optional optimization bullet",
-            "",
-            f"- Reduced the ONNX model file by {reduction:.1%} with selective INT8 quantization, passing a validation gate of no more than 0.02 absolute mAP50–95 loss; measured quality and latency separately.",
-            "",
-        ]
-    (ROOT / "docs" / "RESUME.md").write_text("\n".join(resume))
 
 
 if __name__ == "__main__":
