@@ -204,6 +204,10 @@ This is a complete local portfolio implementation, not a deployed robot or a cla
 
 This independent project has no affiliation with DeepSense. See the [model and data card](docs/DATA_AND_MODEL_CARD.md), [workflow walkthrough](docs/WALKTHROUGH.md), and [deployment guide](docs/DEPLOYMENT.md).
 
+## AI-assisted development
+
+This project was developed with AI assistance. The measured results come from the committed reports listed below.
+
 ## Evidence map
 
 | Artifact | Purpose |
