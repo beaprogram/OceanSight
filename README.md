@@ -8,7 +8,7 @@ Marine debris detection for underwater images and short videos, with video-disjo
 
 ## Live demo
 
-**[oceansight-edge.streamlit.app](https://oceansight-edge.streamlit.app/)** runs both evaluated ONNX profiles on CPU. Upload an underwater image or a short video, no sign-in needed.
+**[oceansight-edge.streamlit.app](https://oceansight-edge.streamlit.app/)** runs both evaluated ONNX profiles on CPU. It opens on a sample photo, so you see a detection without uploading anything. You can also upload an underwater image or a short video. No sign-in needed.
 
 The app is on Streamlit Community Cloud's free tier, which puts it to sleep after a period without visitors. If you see a wake-up screen, the first load can take a minute or two.
 
@@ -30,7 +30,8 @@ The app is on Streamlit Community Cloud's free tier, which puts it to sleep afte
 | CPU latency | Median warm forward time at 416 px, batch 1, 4 threads on an Apple M4: 39.5 ms PyTorch, 17.0 ms ONNX FP32, 21.8 ms ONNX INT8 (90 samples each) | [benchmark.json](reports/benchmark.json) |
 | Model size | 12.14 MB ONNX FP32 against 3.35 MB ONNX INT8 | [test_metrics.json](reports/test_metrics.json) |
 | Unused-video audit | FP32 on 87 images from 9 videos absent from both experiments: mAP50 0.9208, mAP50-95 0.6523. A small supplementary sample, not a benchmark | [RESULTS.md](docs/RESULTS.md) |
-| Automated tests | 20 passing in CI, including the split-leakage checks and the API's full path from pixels to boxes; 5 more need the prepared dataset, an exported model or Streamlit and are skipped there | [CI workflow](.github/workflows/ci.yml), [tests/](tests) |
+| Photos from another source | On four public-domain NOAA photos, both models find 1 of 4 main objects (a food tin) at the default threshold, and mark wire and rock as debris in one. The model does not carry over well to other cameras and places | [sample_results.json](reports/sample_results.json), [samples/](samples/samples.json) |
+| Automated tests | 25 run in CI, including the split-leakage checks and the API's full path from pixels to boxes; 5 more need the prepared dataset or Streamlit and are skipped there | [CI workflow](.github/workflows/ci.yml), [tests/](tests) |
 
 Latency is forward-only on a laptop CPU and excludes decode, resizing and NMS. Read [the measured results and their limits](docs/RESULTS.md) before quoting any figure.
 
@@ -77,7 +78,11 @@ streamlit run app.py --server.address 127.0.0.1
 
 Open [the review app](http://127.0.0.1:8501). Choose a reference-holdout image or upload a JPEG, PNG, MP4 or MOV. Image results include boxes, confidence, pipeline latency, annotated images and JSON. Video results include an annotated MP4 and per-frame count CSV. Video counts are not unique tracked objects. The browser demo processes at most 150 frames and keeps uploaded video results in session memory so both downloads remain available.
 
-Upload an underwater image or short video. Dataset images are not included. The reference-image picker becomes available after data preparation. No training or PyTorch installation is needed for this demo. The release also contains a portable source/model ZIP and SHA-256 checksums. Models are derived from Ultralytics checkpoints and supplied under AGPL-3.0. Source dataset rights remain separate.
+Four NOAA photos in `samples/` work without any preparation. Dataset images are not included. The reference-image picker becomes available after data preparation. No training or PyTorch installation is needed for this demo. The release also contains a portable source/model ZIP and SHA-256 checksums. Models are derived from Ultralytics checkpoints and supplied under AGPL-3.0. Source dataset rights remain separate.
+
+## Sample photos
+
+The photos in `samples/` are in the [public domain](https://oceanexplorer.noaa.gov/faqs/). Images courtesy of the NOAA Office of Ocean Exploration and Research. The credit and source of each one is in [samples.json](samples/samples.json). `python -m oceansight.samples` runs both models on them and rewrites `reports/sample_results.json`. Four photos are an illustration, not a benchmark.
 
 ## Tests
 
@@ -87,7 +92,7 @@ ruff check oceansight app.py tests
 python -m pytest -q
 ```
 
-Current verified count: **20 passed and 5 skipped** in [CI](.github/workflows/ci.yml), which has no dataset or trained model. Leakage checks read the committed manifests in `reports/`, and the API tests use a [333-byte stand-in detector](tests/fixtures/build_tiny_detector.py) that says nothing about accuracy. The skipped tests run once `python -m oceansight.data` has prepared the dataset and a model has been exported to `models/`.
+Current count: **23 passed and 7 skipped** before the release models are downloaded, then **4 passed** in a second [CI](.github/workflows/ci.yml) step that downloads them and runs both on the sample photos. CI has no dataset. Leakage checks read the committed manifests in `reports/`, and the API tests use a [333-byte stand-in detector](tests/fixtures/build_tiny_detector.py) that says nothing about accuracy. The skipped tests run once `python -m oceansight.data` has prepared the dataset and a model has been exported to `models/`.
 
 ## Tech stack
 
