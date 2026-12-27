@@ -1,0 +1,111 @@
+{
+  "confidence": 0.25,
+  "match_iou": 0.5,
+  "note": "Four photos from outside the training source. An illustration, not a benchmark.",
+  "results": [
+    {
+      "file": "food-tin.png",
+      "profile": "onnx_fp32",
+      "found": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "detections": [
+        {
+          "confidence": 0.266,
+          "box": [
+            251,
+            76,
+            625,
+            411
+          ]
+        }
+      ]
+    },
+    {
+      "file": "food-tin.png",
+      "profile": "onnx_int8",
+      "found": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "detections": [
+        {
+          "confidence": 0.436,
+          "box": [
+            251,
+            76,
+            625,
+            411
+          ]
+        }
+      ]
+    },
+    {
+      "file": "clear-plastic-bag.png",
+      "profile": "onnx_fp32",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "detections": []
+    },
+    {
+      "file": "clear-plastic-bag.png",
+      "profile": "onnx_int8",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "detections": []
+    },
+    {
+      "file": "glass-bottle.png",
+      "profile": "onnx_fp32",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "detections": []
+    },
+    {
+      "file": "glass-bottle.png",
+      "profile": "onnx_int8",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "detections": []
+    },
+    {
+      "file": "yellow-bag-and-line.png",
+      "profile": "onnx_fp32",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 1,
+      "detections": [
+        {
+          "confidence": 0.514,
+          "box": [
+            701,
+            181,
+            800,
+            286
+          ]
+        }
+      ]
+    },
+    {
+      "file": "yellow-bag-and-line.png",
+      "profile": "onnx_int8",
+      "found": 0,
+      "missed": 1,
+      "false_alarms": 1,
+      "detections": [
+        {
+          "confidence": 0.566,
+          "box": [
+            700,
+            186,
+            800,
+            286
+          ]
+        }
+      ]
+    }
+  ]
+}
