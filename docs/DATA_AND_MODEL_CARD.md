@@ -20,7 +20,7 @@
 
 **Serving:** Streamlit image/video review; bounded FastAPI image inference; Docker inference container without the training framework. Counts in video are per-frame detections, not unique objects. The local API is not authenticated and is meant for localhost use.
 
-**Limits:** domain shift, small/occluded/low-contrast objects, annotation uncertainty and source correlation. No material classes, depth, navigation or autonomous removal. Review actual failure images before assigning a cause.
+**Limits:** domain shift (on four NOAA photos from other cameras, both profiles found 1 of 4 main objects at 0.25), small/occluded/low-contrast objects, annotation uncertainty and source correlation. No material classes, depth, navigation or autonomous removal. Review actual failure images before assigning a cause.
 
 **Rights:** source AGPL-3.0; dataset images, annotations and pretrained weights have separate rights. Public accessibility is not permission to relicense or redistribute. Dataset imagery is not committed to Git.
 
